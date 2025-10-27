@@ -12,41 +12,116 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- 3. Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
 
-    <!-- 3. Custom Styles & Configuration -->
+    <!-- 4. Custom Styles & Configuration -->
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #000;
         }
 
-        /* Custom scrollbar for a more professional look */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #181818;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #444;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #181818; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Hide default audio player controls */
+        #audio-player {
+            display: none;
         }
 
-        /* Styling the default audio player */
-        audio::-webkit-media-controls-panel {
-            background-color: #181818;
+        /* Page transition styles */
+        .page-content, #heroSection, #homePlayerSection {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
         }
-        audio::-webkit-media-controls-play-button,
-        audio::-webkit-media-controls-mute-button,
-        audio::-webkit-media-controls-timeline,
-        audio::-webkit-media-controls-current-time-display,
-        audio::-webkit-media-controls-time-remaining-display,
-        audio::-webkit-media-controls-volume-slider,
-        audio::-webkit-media-controls-toggle-closed-captions-button {
-            filter: invert(1);
+        .page-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+            display: none;
+        }
+
+        /* Modal transition styles */
+        .modal {
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .modal-hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .modal-visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        
+        /* Progress bar styles */
+        .progress-bar {
+            background-color: #444;
+            border-radius: 4px;
+            height: 6px;
+            cursor: pointer;
+        }
+        .progress-bar-inner {
+            background-color: #1DB954; /* Spotify green */
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+        
+        /* Album art spin animation */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning {
+            animation: spin 12s linear infinite;
+        }
+        
+        /* Logo glow animation */
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 3px #1DB954); opacity: 1; }
+            50% { filter: drop-shadow(0 0 10px #1DB954); opacity: 0.8; }
+        }
+        .logo-glow {
+            color: #1DB954;
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        /* NEW: Recently Played Card Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .recent-card-animate {
+            opacity: 0; /* Start hidden */
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* NEW: Mobile Nav/Player Animations */
+        #mobileNav {
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            transform: translateY(0);
+        }
+        #mobileNav.hidden {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+        #mobilePlayerInfo {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            pointer-events: none;
+        }
+        #mobilePlayerInfo.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
         }
     </style>
 </head>
@@ -62,28 +137,34 @@
             <!-- 1. Sidebar (Desktop Only) -->
             <nav class="hidden md:flex md:flex-col md:w-64 bg-black p-5">
                 <!-- Logo -->
-                <h1 class="text-3xl font-bold text-white mb-8">
+                <h1 class="text-3xl font-bold text-white mb-8 flex items-center gap-2">
+                    <!-- Logo with Glow -->
+                    <svg id="logoIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-glow">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
                     <span class="text-green-500">M</span>usicly
                 </h1>
 
                 <!-- Main Navigation -->
                 <ul class="flex flex-col space-y-4">
                     <li>
-                        <a href="#" class="flex items-center space-x-3 text-white font-bold p-2 rounded-lg hover:bg-[#181818]">
+                        <a href="#" id="navHome" class="nav-link flex items-center space-x-3 text-white font-bold p-2 rounded-lg bg-[#181818]">
                             <!-- Home Icon -->
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                             <span>Home</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                        <a href="#" id="navArtists" class="nav-link flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
                             <!-- Artists Icon -->
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
                             <span>Artists</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                        <a href="#" id="navRandom" class="nav-link flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
                             <!-- Randomly (Shuffle) Icon -->
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
                             <span>Randomly</span>
@@ -108,80 +189,193 @@
             </nav>
 
             <!-- 2. Main Content -->
-            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-32 md:pb-24">
+            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-32 md:pb-24 relative">
                 
                 <!-- Top Bar (Sign In / Profile) -->
                 <header class="p-4 flex justify-end space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
                     <button id="showSignInModal" class="bg-white text-black font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform">
                         Sign In
                     </button>
-                    <!-- This would show after login -->
-                    <!-- <div id="profileButton" class="hidden"> ... Profile Icon ... </div> -->
                 </header>
 
-                <!-- Hero Section -->
-                <section class="p-6 md:p-8">
-                    <div class="bg-gradient-to-r from-green-700 to-blue-900 rounded-xl shadow-2xl p-8 md:p-12 flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
-                        <img src="https://placehold.co/200x200/181818/FFF?text=Stylish+Speaker" alt="Stylish Speaker" class="w-32 h-32 md:w-48 md:h-48 rounded-lg shadow-lg object-cover">
-                        <div>
-                            <h2 class="text-4xl md:text-6xl font-black text-white">Vast Storage.</h2>
-                            <p class="text-xl md:text-3xl font-semibold text-white mt-2">All your music, all in one place.</p>
-                            <p class="text-green-200 mt-4">Discover tracks from Atif Aslam, Arijit Singh, and more.</p>
+                <!-- Page: Home -->
+                <div id="homePage" class="page-content">
+                    
+                    <!-- Hero Section (Visible by default) -->
+                    <section id="heroSection" class="p-6 md:p-8">
+                        <div class="bg-gradient-to-r from-green-700 to-blue-900 rounded-xl shadow-2xl p-8 md:p-12 flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+                            <div class="animate-pulse">
+                                <img src="https://placehold.co/200x200/181818/1ED760?text=Musicly" alt="Stylish Speaker" class="w-32 h-32 md:w-48 md:h-48 rounded-lg shadow-lg object-cover">
+                            </div>
+                            <div>
+                                <h2 class="text-4xl md:text-6xl font-black text-white">Vast Storage.</h2>
+                                <p class="text-xl md:text-3xl font-semibold text-white mt-2">All your music, all in one place.</p>
+                                <p class="text-green-200 mt-4">Discover tracks from Atif Aslam, Arijit Singh, and more.</p>
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
 
-                <!-- Song Grid -->
-                <section class="p-6 md:p-8">
-                    <h3 class="text-2xl font-bold text-white mb-6">Latest Music</h3>
-                    <div id="song-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
-                        <!-- Song cards will be dynamically inserted here by JavaScript -->
-                    </div>
-                </section>
+                    <!-- Home Player Section (Hidden by default) -->
+                    <section id="homePlayerSection" class="p-6 md:p-8 page-hidden">
+                        <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl shadow-2xl p-8 md:p-12 flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+                            <img id="homePlayerArt" src="https://placehold.co/200x200/181818/FFF?text=Musicly" alt="Album Art" class="w-32 h-32 md:w-48 md:h-48 rounded-full shadow-2xl object-cover">
+                            <div class="flex-1 text-center md:text-left">
+                                <h2 id="homePlayerTitle" class="text-4xl md:text-6xl font-black text-white truncate">Select a Song</h2>
+                                <p id="homePlayerArtist" class="text-xl md:text-3xl font-semibold text-green-400 mt-2 truncate">...by...</p>
+                                
+                                <!-- Custom Controls -->
+                                <div class="mt-8">
+                                    <!-- Progress Bar -->
+                                    <div id="homeProgressBar" class="progress-bar w-full">
+                                        <div id="homeProgressBarInner" class="progress-bar-inner" style="width: 0%;"></div>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                        <span id="homeCurrentTime">0:00</span>
+                                        <span id="homeDuration">0:00</span>
+                                    </div>
+
+                                    <!-- Control Buttons -->
+                                    <div class="flex justify-center items-center space-x-6 mt-4">
+                                        <button id="homePrevBtn" class="text-gray-400 hover:text-white transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 19 2 12 11 5 11 19"></polygon><polygon points="22 19 13 12 22 5 22 19"></polygon></svg>
+                                        </button>
+                                        <button id="homePlayPauseBtn" class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform">
+                                            <!-- Play Icon -->
+                                            <svg id="homePlayIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                            <!-- Pause Icon (hidden) -->
+                                            <svg id="homePauseIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                        </button>
+                                        <button id="homeNextBtn" class="text-gray-400 hover:text-white transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 19 22 12 13 5 13 19"></polygon><polygon points="2 19 11 12 2 5 2 19"></polygon></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Song Grid -->
+                    <section class="p-6 md:p-8">
+                        <h3 class="text-2xl font-bold text-white mb-6">Latest Music</h3>
+                        <div id="song-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+                            <!-- Song cards will be dynamically inserted here by JavaScript -->
+                        </div>
+                    </section>
+                    
+                    <!-- Recently Played -->
+                    <section id="recentlyPlayedSection" class="p-6 md:p-8 hidden">
+                        <!-- NEW: Header with Clear Button -->
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold text-white">Recently Played</h3>
+                            <button id="clearHistoryBtn" class="text-sm text-gray-400 hover:text-white transition-colors hidden">Clear</button>
+                        </div>
+                        <div id="recently-played-grid" class="flex space-x-6 overflow-x-auto pb-4">
+                            <!-- Recently played cards will be dynamically inserted here -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Page: Artists -->
+                <div id="artistPage" class="page-content page-hidden">
+                    <section class="p-6 md:p-8">
+                        <h3 class="text-3xl font-bold text-white mb-8">Popular Artists</h3>
+                        <div id="artist-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+                            <!-- Artist cards will be dynamically inserted here by JavaScript -->
+                        </div>
+                    </section>
+                </div>
+
             </main>
         </div>
 
         <!-- 3. Bottom Player Bar -->
         <footer class="fixed bottom-0 left-0 right-0 h-24 bg-black border-t border-gray-800 p-4 flex items-center justify-between z-50 md:bottom-auto md:h-auto md:relative md:bg-transparent md:border-t-0 md:p-0">
             
-            <!-- Mobile Navigation (hidden on desktop) -->
-            <nav class="flex md:hidden justify-around w-full">
-                <a href="#" class="flex flex-col items-center p-2 text-white">
+            <!-- Mobile Navigation (hidden on desktop, shown by default on mobile) -->
+            <nav id="mobileNav" class="flex md:hidden justify-around w-full">
+                <a href="#" id="navHomeMobile" class="nav-link-mobile flex flex-col items-center p-2 text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                     <span class="text-xs">Home</span>
                 </a>
-                <a href="#" class="flex flex-col items-center p-2">
+                <a href="#" id="navArtistsMobile" class="nav-link-mobile flex flex-col items-center p-2 text-gray-400">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
                     <span class="text-xs">Artists</span>
                 </a>
-                <button id="showUploadModalMobile" class="flex flex-col items-center p-2">
+                <button id="showUploadModalMobile" class="flex flex-col items-center p-2 text-gray-400">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span class="text-xs">Upload</span>
                 </button>
-                <a href="#" class="flex flex-col items-center p-2">
+                <a href="#" class="flex flex-col items-center p-2 text-gray-400">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
                     <span class="text-xs">Profile</span>
                 </a>
             </nav>
 
+            <!-- Mobile Player (hidden by default, hidden on desktop) -->
+            <div id="mobilePlayerInfo" class="md:hidden w-full flex items-center justify-between">
+                <img id="mobilePlayerArt" src="https://placehold.co/64x64/000/111?text=..." class="w-14 h-14 rounded">
+                <div class="flex-1 mx-3 truncate">
+                    <h4 id="mobilePlayerTitle" class="text-white font-semibold truncate">...</h4>
+                    <p id="mobilePlayerArtist" class="text-sm text-gray-400 truncate">...</p>
+                </div>
+                <button id="mobilePlayPauseBtn" class="text-white">
+                    <!-- Mobile Play Icon -->
+                    <svg id="mobilePlayIcon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <!-- Mobile Pause Icon (hidden) -->
+                    <svg id="mobilePauseIcon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                </button>
+                <button id="mobileCloseBtn" class="text-gray-400 hover:text-white ml-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
             <!-- Desktop Player (hidden on mobile) -->
             <div class="hidden md:flex items-center w-full h-24 bg-[#181818] border-t border-gray-800 px-6">
+                <!-- Audio Element (The Brain) -->
+                <audio id="audio-player"></audio>
+                
                 <!-- Song Info -->
-                <div class="w-1/4">
-                    <h4 id="player-title" class="text-white font-semibold">Select a song</h4>
-                    <p id="player-artist" class="text-sm text-gray-400">to begin</p>
+                <div class="w-1/4 flex items-center space-x-3">
+                    <img id="bottomPlayerArt" src="https://placehold.co/64x64/000/111?text=..." class="w-14 h-14 rounded">
+                    <div>
+                        <h4 id="bottomPlayerTitle" class="text-white font-semibold truncate">Select a song</h4>
+                        <p id="bottomPlayerArtist" class="text-sm text-gray-400 truncate">to begin</p>
+                    </div>
                 </div>
                 
-                <!-- Player Controls -->
-                <div class="w-1/2">
-                    <audio id="audio-player" controls class="w-full">
-                        Your browser does not support the audio element.
-                    </audio>
+                <!-- Player Controls (Custom) -->
+                <div class="w-1/2 flex flex-col items-center">
+                    <div class="flex items-center space-x-4">
+                        <button id="bottomPrevBtn" class="text-gray-400 hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 19 2 12 11 5 11 19"></polygon><polygon points="22 19 13 12 22 5 22 19"></polygon></svg>
+                        </button>
+                        <button id="bottomPlayPauseBtn" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform">
+                            <!-- Play Icon -->
+                            <svg id="bottomPlayIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <!-- Pause Icon (hidden) -->
+                            <svg id="bottomPauseIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                        </button>
+                        <button id="bottomNextBtn" class="text-gray-400 hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 19 22 12 13 5 13 19"></polygon><polygon points="2 19 11 12 2 5 2 19"></polygon></svg>
+                        </button>
+                    </div>
+                    <!-- Progress Bar (Desktop) -->
+                    <div class="w-full flex items-center space-x-2 mt-2">
+                        <span id="bottomCurrentTime" class="text-xs text-gray-400">0:00</span>
+                        <div id="bottomProgressBar" class="progress-bar flex-1">
+                            <div id="bottomProgressBarInner" class="progress-bar-inner" style="width: 0%;"></div>
+                        </div>
+                        <span id="bottomDuration" class="text-xs text-gray-400">0:00</span>
+                    </div>
                 </div>
 
-                <!-- Volume / Other Controls (Handled by <audio> for now) -->
-                <div class="w-1/4">
-                    <!-- Volume controls are inside the default player -->
+                <!-- Volume / Other Controls -->
+                <div class="w-1/4 flex justify-end items-center">
+                    <!-- Close Button (Desktop) -->
+                    <button id="desktopCloseBtn" class="text-gray-400 hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        <span class="sr-only">Stop Player</span>
+                    </button>
                 </div>
             </div>
         </footer>
@@ -193,23 +387,19 @@
     <!-- =========== -->
 
     <!-- Sign In Modal -->
-    <div id="signInModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+    <div id="signInModal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
         <div class="bg-[#181818] rounded-xl shadow-2xl p-8 max-w-sm w-full relative">
             <!-- Close Button -->
             <button id="closeSignInModal" class="absolute top-4 right-4 text-gray-500 hover:text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
-            
             <h2 class="text-3xl font-bold text-white text-center mb-8">Sign In</h2>
             <p class="text-center mb-6">Connect with your favorite services to get started.</p>
-            
             <div class="flex flex-col space-y-4">
-                <!-- Google Button -->
                 <button class="flex items-center justify-center w-full bg-white text-black p-3 rounded-lg font-semibold hover:bg-gray-200 transition-colors">
                     <svg class="w-6 h-6 mr-3" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>
                     Sign In with Google
                 </button>
-                <!-- Facebook Button -->
                 <button class="flex items-center justify-center w-full bg-[#1877F2] text-white p-3 rounded-lg font-semibold hover:bg-[#166eeb] transition-colors">
                     <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3l-.5 3h-2.5v6.8c4.56-.93 8-4.96 8-9.8z"></path></svg>
                     Sign In with Facebook
@@ -219,15 +409,13 @@
     </div>
     
     <!-- Upload Modal -->
-    <div id="uploadModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+    <div id="uploadModal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
         <div class="bg-[#181818] rounded-xl shadow-2xl p-8 max-w-lg w-full relative">
             <!-- Close Button -->
             <button id="closeUploadModal" class="absolute top-4 right-4 text-gray-500 hover:text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
-            
             <h2 class="text-3xl font-bold text-white text-center mb-8">Upload Your Music</h2>
-            
             <form class="flex flex-col space-y-4">
                 <div>
                     <label for="songTitle" class="block text-sm font-medium text-gray-300 mb-1">Song Title</label>
@@ -245,7 +433,6 @@
                     <label for="audioFile" class="block text-sm font-medium text-gray-300 mb-1">Audio File (MP3)</label>
                     <input type="file" id="audioFile" accept="audio/mp3" class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-500 file:text-white hover:file:bg-green-600">
                 </div>
-
                 <button type="submit" class="w-full bg-green-500 text-white font-bold p-3 rounded-full hover:bg-green-600 transition-colors mt-6">
                     Upload Song
                 </button>
@@ -260,98 +447,115 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
-            // --- This is your "Database" of songs ---
-            // In a real app, this comes from a server.
-            // I'm using placeholder images. Replace with your own.
+            // --- STATE VARIABLES ---
+            let currentSongId = null;
+            let isPlaying = false;
+            let recentlyPlayed = [];
+            let currentPage = 'homePage';
+
+            // --- DATABASES ---
             const songDatabase = [
-                {
-                    id: 1,
-                    title: "Dil Diyan Gallan",
-                    artist: "Atif Aslam",
-                    file: "Songs/Mere Dil Vich Sohniye - (Harry Aanad).mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/E81123/FFF?text=Atif+Aslam"
-                },
-                {
-                    id: 2,
-                    title: "Tum Hi Ho",
-                    artist: "Arijit Singh",
-                    file: "music/song2.mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/1E90FF/FFF?text=Arijit+Singh"
-                },
-                {
-                    id: 3,
-                    title: "Tera Hone Laga Hoon",
-                    artist: "Atif Aslam",
-                    file: "music/song3.mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/32CD32/000?text=Bollywood+Hits"
-                },
-                {
-                    id: 4,
-                    title: "Channa Mereya",
-                    artist: "Arijit Singh",
-                    file: "music/song4.mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/FFD700/000?text=Sad+Songs"
-                },
-                {
-                    id: 5,
-                    title: "Old Classic Tune",
-                    artist: "Various Artists",
-                    file: "music/song5.mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/8A2BE2/FFF?text=Classics"
-                },
-                {
-                    id: 6,
-                    title: "Modern Beat",
-                    artist: "Electronic Artist",
-                    file: "music/song6.mp3", // <-- Replace with your ACTUAL file path
-                    cover: "https://placehold.co/200x200/FF69B4/000?text=EDM"
-                }
+                { id: 1, title: "Ukulele", artist: "Atif Aslam (Demo)", file: "https://www.bensound.com/bensound-music/bensound-ukulele.mp3", cover: "https://placehold.co/200x200/E81123/FFF?text=Atif+Aslam" },
+                { id: 2, title: "Creative Minds", artist: "Arijit Singh (Demo)", file: "https://www.bensound.com/bensound-music/bensound-creativeminds.mp3", cover: "https://placehold.co/200x200/1E90FF/FFF?text=Arijit+Singh" },
+                { id: 3, title: "A New Beginning", artist: "Atif Aslam (Demo)", file: "https://www.bensound.com/bensound-music/bensound-anewbeginning.mp3", cover: "https://placehold.co/200x200/32CD32/000?text=Bollywood+Hits" },
+                { id: 4, title: "Happy Rock", artist: "Arijit Singh (Demo)", file: "https://www.bensound.com/bensound-music/bensound-happyrock.mp3", cover: "https://placehold.co/200x200/FFD700/000?text=Sad+Songs" },
+                { id: 5, title: "Jazzy Frenchy", artist: "Neha Kakkar (Demo)", file: "https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3", cover: "https://placehold.co/200x200/FF69B4/FFF?text=Neha+Kakkar" },
+                { id: 6, title: "Energy", artist: "Badshah (Demo)", file: "https://www.bensound.com/bensound-music/bensound-energy.mp3", cover: "https://placehold.co/200x200/8A2BE2/000?text=Badshah" }
             ];
 
-            // --- Get Element References ---
+            const artistDatabase = [
+                { name: "Atif Aslam", cover: "https://placehold.co/200x200/E81123/FFF?text=Atif+Aslam" },
+                { name: "Arijit Singh", cover: "https://placehold.co/200x200/1E90FF/FFF?text=Arijit+Singh" },
+                { name: "Neha Kakkar", cover: "https://placehold.co/200x200/FF69B4/FFF?text=Neha+Kakkar" },
+                { name: "Shreya Ghoshal", cover: "https://placehold.co/200x200/32CD32/000?text=Shreya+Ghoshal" },
+                { name: "Badshah", cover: "https://placehold.co/200x200/8A2BE2/000?text=Badshah" },
+                { name: "Ali Zafar", cover: "https://placehold.co/200x200/FFD700/000?text=Ali+Zafar" }
+            ];
+
+            // --- PAGE & PLAYER REFERENCES ---
             const audioPlayer = document.getElementById('audio-player');
             const songGrid = document.getElementById('song-grid');
-            const playerTitle = document.getElementById('player-title');
-            const playerArtist = document.getElementById('player-artist');
-            
-            // Modal Elements
+            const homePage = document.getElementById('homePage');
+            const artistPage = document.getElementById('artistPage');
+            const artistGrid = document.getElementById('artist-grid');
+            const heroSection = document.getElementById('heroSection');
+            const recentlyPlayedSection = document.getElementById('recentlyPlayedSection');
+            const recentlyPlayedGrid = document.getElementById('recently-played-grid');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn'); // NEW
+
+            // --- MODAL REFERENCES ---
             const signInModal = document.getElementById('signInModal');
             const uploadModal = document.getElementById('uploadModal');
-            
-            // "Show Modal" Buttons
-            const showSignInButton = document.getElementById('showSignInModal');
-            const showUploadButtonDesktop = document.getElementById('showUploadModalDesktop');
-            const showUploadButtonMobile = document.getElementById('showUploadModalMobile');
-            
-            // "Close Modal" Buttons
-            const closeSignInButton = document.getElementById('closeSignInModal');
-            const closeUploadButton = document.getElementById('closeUploadModal');
 
-            // --- Function: Load Songs ---
+            // --- HOME PLAYER REFERENCES ---
+            const homePlayerSection = document.getElementById('homePlayerSection');
+            const homePlayerArt = document.getElementById('homePlayerArt');
+            const homePlayerTitle = document.getElementById('homePlayerTitle');
+            const homePlayerArtist = document.getElementById('homePlayerArtist');
+            const homePlayPauseBtn = document.getElementById('homePlayPauseBtn');
+            const homePlayIcon = document.getElementById('homePlayIcon');
+            const homePauseIcon = document.getElementById('homePauseIcon');
+            const homeNextBtn = document.getElementById('homeNextBtn');
+            const homePrevBtn = document.getElementById('homePrevBtn');
+            const homeProgressBar = document.getElementById('homeProgressBar');
+            const homeProgressBarInner = document.getElementById('homeProgressBarInner');
+            const homeCurrentTime = document.getElementById('homeCurrentTime');
+            const homeDuration = document.getElementById('homeDuration');
+
+            // --- BOTTOM PLAYER REFERENCES ---
+            const bottomPlayerArt = document.getElementById('bottomPlayerArt');
+            const bottomPlayerTitle = document.getElementById('bottomPlayerTitle');
+            const bottomPlayerArtist = document.getElementById('bottomPlayerArtist');
+            const bottomPlayPauseBtn = document.getElementById('bottomPlayPauseBtn');
+            const bottomPlayIcon = document.getElementById('bottomPlayIcon');
+            const bottomPauseIcon = document.getElementById('bottomPauseIcon');
+            const bottomNextBtn = document.getElementById('bottomNextBtn');
+            const bottomPrevBtn = document.getElementById('bottomPrevBtn');
+            const bottomProgressBar = document.getElementById('bottomProgressBar');
+            const bottomProgressBarInner = document.getElementById('bottomProgressBarInner');
+            const bottomCurrentTime = document.getElementById('bottomCurrentTime');
+            const bottomDuration = document.getElementById('bottomDuration');
+            
+            // --- MOBILE PLAYER REFERENCES ---
+            const mobileNav = document.getElementById('mobileNav');
+            const mobilePlayerInfo = document.getElementById('mobilePlayerInfo');
+            const mobilePlayerArt = document.getElementById('mobilePlayerArt');
+            const mobilePlayerTitle = document.getElementById('mobilePlayerTitle');
+            const mobilePlayerArtist = document.getElementById('mobilePlayerArtist');
+            const mobilePlayPauseBtn = document.getElementById('mobilePlayPauseBtn');
+            const mobilePlayIcon = document.getElementById('mobilePlayIcon');
+            const mobilePauseIcon = document.getElementById('mobilePauseIcon');
+            const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+
+            // --- DESKTOP CLOSE BUTTON ---
+            const desktopCloseBtn = document.getElementById('desktopCloseBtn');
+
+
+            // --- MODAL HELPER FUNCTIONS ---
+            const showModal = (modal) => {
+                modal.classList.remove('modal-hidden');
+                modal.classList.add('modal-visible');
+            };
+            const hideModal = (modal) => {
+                modal.classList.add('modal-hidden');
+                modal.classList.remove('modal-visible');
+            };
+
+            // --- FUNCTION: LOAD SONGS ---
             function loadSongs() {
-                songGrid.innerHTML = ""; // Clear existing songs
-                
+                songGrid.innerHTML = ""; 
                 songDatabase.forEach(song => {
                     const songCard = `
-                        <div class="bg-[#181818] p-4 rounded-lg shadow-lg hover:bg-[#282828] transition-all group relative">
-                            <!-- Cover Art with Play Button Overlay -->
+                        <div class="bg-[#181818] p-4 rounded-lg shadow-lg hover:bg-[#281818] transition-all group relative hover:scale-105">
                             <div class="relative">
                                 <img src="${song.cover}" alt="${song.title} Cover" class="w-full h-auto rounded-md aspect-square object-cover">
-                                <!-- Play Button -->
                                 <button data-song-id="${song.id}" class="play-button absolute bottom-2 right-2 h-12 w-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg
                                     opacity-0 group-hover:opacity-100 group-hover:bottom-4 transition-all duration-300 hover:scale-110">
-                                    <!-- Play SVG -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                    </svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                 </button>
                             </div>
-                            
-                            <!-- Song Details -->
                             <h3 class="text-white font-bold truncate mt-4 text-lg">${song.title}</h3>
                             <p class="text-gray-400 text-sm truncate mb-4">${song.artist}</p>
-                            
-                            <!-- Download Button -->
                             <a href="${song.file}" download="${song.title} - ${song.artist}.mp3" 
                                class="download-button block w-full text-center bg-gray-700 text-white text-sm font-medium py-2 px-4 rounded-full hover:bg-gray-600 transition-colors">
                                 Download
@@ -362,75 +566,360 @@
                 });
             }
 
-            // --- Function: Play Song ---
+            // --- FUNCTION: LOAD ARTISTS ---
+            function loadArtists() {
+                artistGrid.innerHTML = "";
+                artistDatabase.forEach(artist => {
+                    const artistCard = `
+                        <div class="bg-[#181818] p-4 rounded-lg shadow-lg hover:bg-[#281818] transition-all group relative hover:scale-105 text-center cursor-pointer">
+                            <img src="${artist.cover}" alt="${artist.name}" class="w-full h-auto rounded-full aspect-square object-cover">
+                            <h3 class="text-white font-bold truncate mt-4 text-lg">${artist.name}</h3>
+                        </div>
+                    `;
+                    artistGrid.innerHTML += artistCard;
+                });
+            }
+            
+            // --- FUNCTION: LOAD RECENTLY PLAYED ---
+            function loadRecentlyPlayed() {
+                if(recentlyPlayed.length === 0) {
+                    recentlyPlayedSection.classList.add('hidden');
+                    clearHistoryBtn.classList.add('hidden'); // Hide button
+                    return;
+                }
+                
+                recentlyPlayedSection.classList.remove('hidden');
+                clearHistoryBtn.classList.remove('hidden'); // Show button
+                recentlyPlayedGrid.innerHTML = "";
+                recentlyPlayed.forEach((song, index) => { // Added index
+                    const songCard = `
+                        <div class="flex-shrink-0 w-36 cursor-pointer group recent-card-animate" data-song-id="${song.id}" style="animation-delay: ${index * 50}ms"> <!-- NEW: Animation class and delay -->
+                            <img src="${song.cover}" alt="${song.title}" class="w-36 h-36 rounded-lg object-cover shadow-md group-hover:shadow-xl transition-shadow">
+                            <p class="text-white font-semibold truncate mt-2 text-sm">${song.title}</p>
+                            <p class="text-gray-400 truncate text-xs">${song.artist}</p>
+                        </div>
+                    `;
+                    recentlyPlayedGrid.innerHTML += songCard;
+                });
+            }
+
+            // --- PLAYER: MAIN PLAY SONG FUNCTION ---
             function playSong(songId) {
                 const song = songDatabase.find(s => s.id === parseInt(songId));
-                if (song) {
-                    audioPlayer.src = song.file;
-                    audioPlayer.play();
-                    
-                    // Update the bottom player bar info
-                    playerTitle.textContent = song.title;
-                    playerArtist.textContent = song.artist;
+                if (!song) return;
+
+                currentSongId = song.id;
+                audioPlayer.src = song.file;
+                audioPlayer.play();
+                isPlaying = true;
+                updatePlayPauseIcons();
+                updateAllSongInfo(song);
+                
+                // Show Home Player if on Home page
+                if(currentPage === 'homePage') {
+                    heroSection.classList.add('page-hidden');
+                    homePlayerSection.classList.remove('page-hidden');
+                    homePlayerArt.classList.add('spinning');
+                }
+                
+                // Show Mobile Player (with animation)
+                mobileNav.classList.add('hidden');
+                mobilePlayerInfo.classList.add('visible');
+                
+                // Update Recently Played
+                const existingIndex = recentlyPlayed.findIndex(s => s.id === song.id);
+                if (existingIndex > -1) {
+                    recentlyPlayed.splice(existingIndex, 1);
+                }
+                recentlyPlayed.unshift(song);
+                if (recentlyPlayed.length > 8) {
+                    recentlyPlayed.pop();
+                }
+                loadRecentlyPlayed();
+            }
+            
+            // --- PLAYER: TOGGLE PLAY/PAUSE ---
+            function togglePlayPause() {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                } else {
+                    if (currentSongId) {
+                        audioPlayer.play();
+                    } else {
+                        // If no song selected, play first song
+                        playSong(songDatabase[0].id);
+                    }
+                }
+                isPlaying = !isPlaying;
+                updatePlayPauseIcons();
+            }
+            
+            // --- PLAYER: PLAY NEXT/PREVIOUS ---
+            function playNext() {
+                let currentIndex = songDatabase.findIndex(s => s.id === currentSongId);
+                if (currentIndex === -1 || currentIndex === songDatabase.length - 1) {
+                    currentIndex = 0;
+                } else {
+                    currentIndex++;
+                }
+                playSong(songDatabase[currentIndex].id);
+            }
+
+            function playPrevious() {
+                let currentIndex = songDatabase.findIndex(s => s.id === currentSongId);
+                if (currentIndex === -1 || currentIndex === 0) {
+                    currentIndex = songDatabase.length - 1;
+                } else {
+                    currentIndex--;
+                }
+                playSong(songDatabase[currentIndex].id);
+            }
+
+            // --- PLAYER: STOP AND RESET FUNCTION ---
+            function stopPlayer() {
+                audioPlayer.pause();
+                audioPlayer.src = ""; // Clear the source
+                currentSongId = null;
+                isPlaying = false;
+                updatePlayPauseIcons();
+
+                // Reset Home Player
+                heroSection.classList.remove('page-hidden');
+                homePlayerSection.classList.add('page-hidden');
+                homePlayerArt.classList.remove('spinning');
+                homePlayerTitle.textContent = "Select a Song";
+                homePlayerArtist.textContent = "...by...";
+                homeProgressBarInner.style.width = '0%';
+                homeCurrentTime.textContent = "0:00";
+                homeDuration.textContent = "0:00";
+
+                // Reset Bottom Player
+                bottomPlayerArt.src = "https://placehold.co/64x64/000/111?text=...";
+                bottomPlayerTitle.textContent = "Select a song";
+                bottomPlayerArtist.textContent = "to begin";
+                bottomProgressBarInner.style.width = '0%';
+                bottomCurrentTime.textContent = "0:00";
+                bottomDuration.textContent = "0:00";
+
+                // Reset Mobile Player (with animation)
+                mobilePlayerInfo.classList.remove('visible');
+                mobileNav.classList.remove('hidden');
+            }
+            
+            // --- PLAYER: UPDATE UI ---
+            function updatePlayPauseIcons() {
+                if (isPlaying) {
+                    // Show Pause icons
+                    homePlayIcon.classList.add('hidden');
+                    homePauseIcon.classList.remove('hidden');
+                    bottomPlayIcon.classList.add('hidden');
+                    bottomPauseIcon.classList.remove('hidden');
+                    mobilePlayIcon.classList.add('hidden');
+                    mobilePauseIcon.classList.remove('hidden');
+                    homePlayerArt.classList.add('spinning');
+                } else {
+                    // Show Play icons
+                    homePlayIcon.classList.remove('hidden');
+                    homePauseIcon.classList.add('hidden');
+                    bottomPlayIcon.classList.remove('hidden');
+                    bottomPauseIcon.classList.add('hidden');
+                    mobilePlayIcon.classList.remove('hidden');
+                    mobilePauseIcon.classList.add('hidden');
+                    homePlayerArt.classList.remove('spinning');
                 }
             }
 
-            // --- Event Listeners ---
+            function updateAllSongInfo(song) {
+                // Home Player
+                homePlayerArt.src = song.cover;
+                homePlayerTitle.textContent = song.title;
+                homePlayerArtist.textContent = song.artist;
+                
+                // Bottom Player
+                bottomPlayerArt.src = song.cover;
+                bottomPlayerTitle.textContent = song.title;
+                bottomPlayerArtist.textContent = song.artist;
+                
+                // Mobile Player
+                mobilePlayerArt.src = song.cover;
+                mobilePlayerTitle.textContent = song.title;
+                mobilePlayerArtist.textContent = song.artist;
+            }
+            
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+            }
 
-            // 1. Load songs on page start
-            loadSongs();
-
-            // 2. Listen for clicks on the song grid (Event Delegation)
-            songGrid.addEventListener('click', (e) => {
-                // Find the closest play button
-                const playButton = e.target.closest('.play-button');
-                if (playButton) {
-                    const songId = playButton.dataset.songId;
-                    playSong(songId);
+            // --- FUNCTION: SHOW PAGE ---
+            function showPage(pageToShow) {
+                currentPage = pageToShow;
+                [homePage, artistPage].forEach(page => {
+                    if (page.id === pageToShow) {
+                        page.classList.remove('page-hidden');
+                    } else {
+                        page.classList.add('page-hidden');
+                    }
+                });
+                
+                // Reset Home Page view
+                if (pageToShow !== 'homePage' && currentSongId) {
+                    heroSection.classList.remove('page-hidden');
+                    homePlayerSection.classList.add('page-hidden');
+                } else if (pageToShow === 'homePage' && currentSongId) {
+                    heroSection.classList.add('page-hidden');
+                    homePlayerSection.classList.remove('page-hidden');
+                } else {
+                    heroSection.classList.remove('page-hidden');
+                    homePlayerSection.classList.add('page-hidden');
                 }
                 
-                // Note: The download link works automatically due to the <a> tag.
-            });
+                // Update desktop nav link styles
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('text-white', 'font-bold', 'bg-[#181818]');
+                    if (link.id.toLowerCase().includes(pageToShow.replace('Page', ''))) {
+                        link.classList.add('text-white', 'font-bold', 'bg-[#181818]');
+                    }
+                });
 
-            // 3. Modal Controls
+                // Update mobile nav link styles
+                document.querySelectorAll('.nav-link-mobile').forEach(link => {
+                    link.classList.add('text-gray-400');
+                    link.classList.remove('text-white');
+                    if (link.id.toLowerCase().includes(pageToShow.replace('Page', ''))) {
+                        link.classList.add('text-white');
+                        link.classList.remove('text-gray-400');
+                    }
+                });
+            }
             
-            // Show Sign In Modal
-            showSignInButton.addEventListener('click', () => {
-                signInModal.classList.remove('hidden');
+            // --- PLAYER: SEEK FUNCTION ---
+            function seek(e, progressBar) {
+                const width = progressBar.clientWidth;
+                const clickX = e.offsetX;
+                const duration = audioPlayer.duration;
+                audioPlayer.currentTime = (clickX / width) * duration;
+            }
+
+            // --- EVENT LISTENERS ---
+
+            // 1. Initial Load
+            loadSongs();
+            loadArtists();
+            loadRecentlyPlayed();
+
+            // 2. Song Grid Clicks
+            songGrid.addEventListener('click', (e) => {
+                const playButton = e.target.closest('.play-button');
+                if (playButton) {
+                    playSong(playButton.dataset.songId);
+                }
             });
             
-            // Show Upload Modal (from desktop or mobile)
-            showUploadButtonDesktop.addEventListener('click', () => {
-                uploadModal.classList.remove('hidden');
-            });
-            showUploadButtonMobile.addEventListener('click', () => {
-                uploadModal.classList.remove('hidden');
-            });
-
-            // Close Modals
-            closeSignInButton.addEventListener('click', () => {
-                signInModal.classList.add('hidden');
-            });
-            closeUploadButton.addEventListener('click', () => {
-                uploadModal.classList.add('hidden');
+            // 3. Recently Played Clicks
+            recentlyPlayedGrid.addEventListener('click', (e) => {
+                const songCard = e.target.closest('.group');
+                if (songCard) {
+                    playSong(songCard.dataset.songId);
+                }
             });
 
-            // Close modals if background is clicked
-            signInModal.addEventListener('click', (e) => {
-                if (e.target === signInModal) signInModal.classList.add('hidden');
+            // 4. Navigation Clicks
+            document.getElementById('navHome').addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); });
+            document.getElementById('navArtists').addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); });
+            document.getElementById('navRandom').addEventListener('click', (e) => {
+                e.preventDefault();
+                const randomSong = songDatabase[Math.floor(Math.random() * songDatabase.length)];
+                playSong(randomSong.id);
+                showPage('homePage');
             });
-            uploadModal.addEventListener('click', (e) => {
-                if (e.target === uploadModal) uploadModal.classList.add('hidden');
+            document.getElementById('navHomeMobile').addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); });
+            document.getElementById('navArtistsMobile').addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); });
+
+            // 5. Modal Triggers
+            document.getElementById('showSignInModal').addEventListener('click', () => showModal(signInModal));
+            document.getElementById('showUploadModalDesktop').addEventListener('click', () => showModal(uploadModal));
+            document.getElementById('showUploadModalMobile').addEventListener('click', () => showModal(uploadModal));
+            
+            // 6. Modal Close Triggers
+            document.getElementById('closeSignInModal').addEventListener('click', () => hideModal(signInModal));
+            document.getElementById('closeUploadModal').addEventListener('click', () => hideModal(uploadModal));
+            signInModal.addEventListener('click', (e) => { if(e.target === signInModal) hideModal(signInModal); });
+            uploadModal.addEventListener('click', (e) => { if(e.target === uploadModal) hideModal(uploadModal); });
+
+            // 7. Player Control Clicks
+            homePlayPauseBtn.addEventListener('click', togglePlayPause);
+            bottomPlayPauseBtn.addEventListener('click', togglePlayPause);
+            mobilePlayPauseBtn.addEventListener('click', togglePlayPause);
+            homeNextBtn.addEventListener('click', playNext);
+            bottomNextBtn.addEventListener('click', playNext);
+            homePrevBtn.addEventListener('click', playPrevious);
+            bottomPrevBtn.addEventListener('click', playPrevious);
+            
+            // 8. Audio Player Events
+            audioPlayer.addEventListener('play', () => { isPlaying = true; updatePlayPauseIcons(); });
+            audioPlayer.addEventListener('pause', () => { isPlaying = false; updatePlayPauseIcons(); });
+            audioPlayer.addEventListener('ended', playNext);
+            
+            audioPlayer.addEventListener('loadedmetadata', () => {
+                const duration = audioPlayer.duration;
+                if (isNaN(duration)) return;
+                homeDuration.textContent = formatTime(duration);
+                bottomDuration.textContent = formatTime(duration);
+            });
+            
+            audioPlayer.addEventListener('timeupdate', () => {
+                const currentTime = audioPlayer.currentTime;
+                const duration = audioPlayer.duration;
+                if (isNaN(duration) || duration === 0) return;
+                const progressPercent = (currentTime / duration) * 100;
+                
+                homeProgressBarInner.style.width = `${progressPercent}%`;
+                homeCurrentTime.textContent = formatTime(currentTime);
+                
+                bottomProgressBarInner.style.width = `${progressPercent}%`;
+                bottomCurrentTime.textContent = formatTime(currentTime);
+            });
+            
+            // 9. Progress Bar Seeking
+            homeProgressBar.addEventListener('click', (e) => seek(e, homeProgressBar));
+            bottomProgressBar.addEventListener('click', (e) => seek(e, bottomProgressBar));
+            
+            // 10. Close Button Clicks
+            desktopCloseBtn.addEventListener('click', stopPlayer);
+            mobileCloseBtn.addEventListener('click', stopPlayer);
+
+            // 11. NEW: Clear History Button
+            clearHistoryBtn.addEventListener('click', () => {
+                recentlyPlayed = [];
+                loadRecentlyPlayed();
             });
 
             // Handle fake upload form submission
             uploadModal.querySelector('form').addEventListener('submit', (e) => {
-                e.preventDefault(); // Prevent actual form submission
-                alert('This is a demo. Uploading is not implemented in this prototype.');
-                uploadModal.classList.add('hidden');
+                e.preventDefault(); 
+                // Using a custom modal for alert
+                const tempAlert = document.createElement('div');
+                tempAlert.innerHTML = `
+                    <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                        <div class="bg-white text-black p-6 rounded-lg shadow-lg text-center">
+                            <p class="font-semibold">This is a Demo</p>
+                            <p class="text-sm text-gray-700 mt-1">Uploading is not implemented in this prototype.</p>
+                            <button id="tempAlertClose" class="mt-4 bg-green-500 text-white px-6 py-2 rounded-full font-semibold">OK</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(tempAlert);
+                document.getElementById('tempAlertClose').onclick = () => {
+                    document.body.removeChild(tempAlert);
+                };
+                
+                hideModal(uploadModal);
             });
 
         });
     </script>
 </body>
 </html>
+
