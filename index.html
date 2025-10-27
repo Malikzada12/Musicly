@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicly - Listen & Download Music</title>
+    
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- 3. Custom Styles & Configuration -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+        }
+
+        /* Custom scrollbar for a more professional look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #181818;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Styling the default audio player */
+        audio::-webkit-media-controls-panel {
+            background-color: #181818;
+        }
+        audio::-webkit-media-controls-play-button,
+        audio::-webkit-media-controls-mute-button,
+        audio::-webkit-media-controls-timeline,
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display,
+        audio::-webkit-media-controls-volume-slider,
+        audio::-webkit-media-controls-toggle-closed-captions-button {
+            filter: invert(1);
+        }
+    </style>
+</head>
+
+<body class="text-gray-300">
+
+    <!-- Main Page Wrapper -->
+    <div class="h-screen flex flex-col">
+
+        <!-- Wrapper for Sidebar and Main Content -->
+        <div class="flex flex-1 overflow-hidden">
+
+            <!-- 1. Sidebar (Desktop Only) -->
+            <nav class="hidden md:flex md:flex-col md:w-64 bg-black p-5">
+                <!-- Logo -->
+                <h1 class="text-3xl font-bold text-white mb-8">
+                    <span class="text-green-500">M</span>usicly
+                </h1>
+
+                <!-- Main Navigation -->
+                <ul class="flex flex-col space-y-4">
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 text-white font-bold p-2 rounded-lg hover:bg-[#181818]">
+                            <!-- Home Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                            <!-- Artists Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                            <span>Artists</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                            <!-- Randomly (Shuffle) Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                            <span>Randomly</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Library / Upload -->
+                <div class="mt-8 pt-4 border-t border-gray-800">
+                    <button id="showUploadModalDesktop" class="flex items-center justify-center w-full space-x-3 p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-semibold">
+                        <!-- Plus Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Upload Music</span>
+                    </button>
+                </div>
+                
+                <!-- Developer Credit -->
+                <div class="mt-auto text-center text-xs text-gray-500">
+                    <p>&copy; 2025 Musicly</p>
+                    <p>Dev: MR Muhammad Ali Asghar</p>
+                </div>
+            </nav>
+
+            <!-- 2. Main Content -->
+            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-32 md:pb-24">
+                
+                <!-- Top Bar (Sign In / Profile) -->
+                <header class="p-4 flex justify-end space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
+                    <button id="showSignInModal" class="bg-white text-black font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform">
+                        Sign In
+                    </button>
+                    <!-- This would show after login -->
+                    <!-- <div id="profileButton" class="hidden"> ... Profile Icon ... </div> -->
+                </header>
+
+                <!-- Hero Section -->
+                <section class="p-6 md:p-8">
+                    <div class="bg-gradient-to-r from-green-700 to-blue-900 rounded-xl shadow-2xl p-8 md:p-12 flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+                        <img src="https://placehold.co/200x200/181818/FFF?text=Stylish+Speaker" alt="Stylish Speaker" class="w-32 h-32 md:w-48 md:h-48 rounded-lg shadow-lg object-cover">
+                        <div>
+                            <h2 class="text-4xl md:text-6xl font-black text-white">Vast Storage.</h2>
+                            <p class="text-xl md:text-3xl font-semibold text-white mt-2">All your music, all in one place.</p>
+                            <p class="text-green-200 mt-4">Discover tracks from Atif Aslam, Arijit Singh, and more.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Song Grid -->
+                <section class="p-6 md:p-8">
+                    <h3 class="text-2xl font-bold text-white mb-6">Latest Music</h3>
+                    <div id="song-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+                        <!-- Song cards will be dynamically inserted here by JavaScript -->
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- 3. Bottom Player Bar -->
+        <footer class="fixed bottom-0 left-0 right-0 h-24 bg-black border-t border-gray-800 p-4 flex items-center justify-between z-50 md:bottom-auto md:h-auto md:relative md:bg-transparent md:border-t-0 md:p-0">
+            
+            <!-- Mobile Navigation (hidden on desktop) -->
+            <nav class="flex md:hidden justify-around w-full">
+                <a href="#" class="flex flex-col items-center p-2 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span class="text-xs">Home</span>
+                </a>
+                <a href="#" class="flex flex-col items-center p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                    <span class="text-xs">Artists</span>
+                </a>
+                <button id="showUploadModalMobile" class="flex flex-col items-center p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span class="text-xs">Upload</span>
+                </button>
+                <a href="#" class="flex flex-col items-center p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
+                    <span class="text-xs">Profile</span>
+                </a>
+            </nav>
+
+            <!-- Desktop Player (hidden on mobile) -->
+            <div class="hidden md:flex items-center w-full h-24 bg-[#181818] border-t border-gray-800 px-6">
+                <!-- Song Info -->
+                <div class="w-1/4">
+                    <h4 id="player-title" class="text-white font-semibold">Select a song</h4>
+                    <p id="player-artist" class="text-sm text-gray-400">to begin</p>
+                </div>
+                
+                <!-- Player Controls -->
+                <div class="w-1/2">
+                    <audio id="audio-player" controls class="w-full">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <!-- Volume / Other Controls (Handled by <audio> for now) -->
+                <div class="w-1/4">
+                    <!-- Volume controls are inside the default player -->
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- =========== -->
+    <!-- MODALS      -->
+    <!-- =========== -->
+
+    <!-- Sign In Modal -->
+    <div id="signInModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#181818] rounded-xl shadow-2xl p-8 max-w-sm w-full relative">
+            <!-- Close Button -->
+            <button id="closeSignInModal" class="absolute top-4 right-4 text-gray-500 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            
+            <h2 class="text-3xl font-bold text-white text-center mb-8">Sign In</h2>
+            <p class="text-center mb-6">Connect with your favorite services to get started.</p>
+            
+            <div class="flex flex-col space-y-4">
+                <!-- Google Button -->
+                <button class="flex items-center justify-center w-full bg-white text-black p-3 rounded-lg font-semibold hover:bg-gray-200 transition-colors">
+                    <svg class="w-6 h-6 mr-3" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>
+                    Sign In with Google
+                </button>
+                <!-- Facebook Button -->
+                <button class="flex items-center justify-center w-full bg-[#1877F2] text-white p-3 rounded-lg font-semibold hover:bg-[#166eeb] transition-colors">
+                    <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3l-.5 3h-2.5v6.8c4.56-.93 8-4.96 8-9.8z"></path></svg>
+                    Sign In with Facebook
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#181818] rounded-xl shadow-2xl p-8 max-w-lg w-full relative">
+            <!-- Close Button -->
+            <button id="closeUploadModal" class="absolute top-4 right-4 text-gray-500 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            
+            <h2 class="text-3xl font-bold text-white text-center mb-8">Upload Your Music</h2>
+            
+            <form class="flex flex-col space-y-4">
+                <div>
+                    <label for="songTitle" class="block text-sm font-medium text-gray-300 mb-1">Song Title</label>
+                    <input type="text" id="songTitle" class="w-full p-3 bg-[#282828] rounded-lg border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Peaches">
+                </div>
+                <div>
+                    <label for="artistName" class="block text-sm font-medium text-gray-300 mb-1">Artist Name</label>
+                    <input type="text" id="artistName" class="w-full p-3 bg-[#282828] rounded-lg border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Arijit Singh">
+                </div>
+                <div>
+                    <label for="coverArt" class="block text-sm font-medium text-gray-300 mb-1">Cover Art (Image)</label>
+                    <input type="file" id="coverArt" accept="image/*" class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-500 file:text-white hover:file:bg-green-600">
+                </div>
+                <div>
+                    <label for="audioFile" class="block text-sm font-medium text-gray-300 mb-1">Audio File (MP3)</label>
+                    <input type="file" id="audioFile" accept="audio/mp3" class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-500 file:text-white hover:file:bg-green-600">
+                </div>
+
+                <button type="submit" class="w-full bg-green-500 text-white font-bold p-3 rounded-full hover:bg-green-600 transition-colors mt-6">
+                    Upload Song
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= -->
+    <!-- JAVASCRIPT LOGIC  -->
+    <!-- ================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- This is your "Database" of songs ---
+            // In a real app, this comes from a server.
+            // I'm using placeholder images. Replace with your own.
+            const songDatabase = [
+                {
+                    id: 1,
+                    title: "Dil Diyan Gallan",
+                    artist: "Atif Aslam",
+                    file: "Songs/Mere Dil Vich Sohniye - (Harry Aanad).mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/E81123/FFF?text=Atif+Aslam"
+                },
+                {
+                    id: 2,
+                    title: "Tum Hi Ho",
+                    artist: "Arijit Singh",
+                    file: "music/song2.mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/1E90FF/FFF?text=Arijit+Singh"
+                },
+                {
+                    id: 3,
+                    title: "Tera Hone Laga Hoon",
+                    artist: "Atif Aslam",
+                    file: "music/song3.mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/32CD32/000?text=Bollywood+Hits"
+                },
+                {
+                    id: 4,
+                    title: "Channa Mereya",
+                    artist: "Arijit Singh",
+                    file: "music/song4.mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/FFD700/000?text=Sad+Songs"
+                },
+                {
+                    id: 5,
+                    title: "Old Classic Tune",
+                    artist: "Various Artists",
+                    file: "music/song5.mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/8A2BE2/FFF?text=Classics"
+                },
+                {
+                    id: 6,
+                    title: "Modern Beat",
+                    artist: "Electronic Artist",
+                    file: "music/song6.mp3", // <-- Replace with your ACTUAL file path
+                    cover: "https://placehold.co/200x200/FF69B4/000?text=EDM"
+                }
+            ];
+
+            // --- Get Element References ---
+            const audioPlayer = document.getElementById('audio-player');
+            const songGrid = document.getElementById('song-grid');
+            const playerTitle = document.getElementById('player-title');
+            const playerArtist = document.getElementById('player-artist');
+            
+            // Modal Elements
+            const signInModal = document.getElementById('signInModal');
+            const uploadModal = document.getElementById('uploadModal');
+            
+            // "Show Modal" Buttons
+            const showSignInButton = document.getElementById('showSignInModal');
+            const showUploadButtonDesktop = document.getElementById('showUploadModalDesktop');
+            const showUploadButtonMobile = document.getElementById('showUploadModalMobile');
+            
+            // "Close Modal" Buttons
+            const closeSignInButton = document.getElementById('closeSignInModal');
+            const closeUploadButton = document.getElementById('closeUploadModal');
+
+            // --- Function: Load Songs ---
+            function loadSongs() {
+                songGrid.innerHTML = ""; // Clear existing songs
+                
+                songDatabase.forEach(song => {
+                    const songCard = `
+                        <div class="bg-[#181818] p-4 rounded-lg shadow-lg hover:bg-[#282828] transition-all group relative">
+                            <!-- Cover Art with Play Button Overlay -->
+                            <div class="relative">
+                                <img src="${song.cover}" alt="${song.title} Cover" class="w-full h-auto rounded-md aspect-square object-cover">
+                                <!-- Play Button -->
+                                <button data-song-id="${song.id}" class="play-button absolute bottom-2 right-2 h-12 w-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg
+                                    opacity-0 group-hover:opacity-100 group-hover:bottom-4 transition-all duration-300 hover:scale-110">
+                                    <!-- Play SVG -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <!-- Song Details -->
+                            <h3 class="text-white font-bold truncate mt-4 text-lg">${song.title}</h3>
+                            <p class="text-gray-400 text-sm truncate mb-4">${song.artist}</p>
+                            
+                            <!-- Download Button -->
+                            <a href="${song.file}" download="${song.title} - ${song.artist}.mp3" 
+                               class="download-button block w-full text-center bg-gray-700 text-white text-sm font-medium py-2 px-4 rounded-full hover:bg-gray-600 transition-colors">
+                                Download
+                            </a>
+                        </div>
+                    `;
+                    songGrid.innerHTML += songCard;
+                });
+            }
+
+            // --- Function: Play Song ---
+            function playSong(songId) {
+                const song = songDatabase.find(s => s.id === parseInt(songId));
+                if (song) {
+                    audioPlayer.src = song.file;
+                    audioPlayer.play();
+                    
+                    // Update the bottom player bar info
+                    playerTitle.textContent = song.title;
+                    playerArtist.textContent = song.artist;
+                }
+            }
+
+            // --- Event Listeners ---
+
+            // 1. Load songs on page start
+            loadSongs();
+
+            // 2. Listen for clicks on the song grid (Event Delegation)
+            songGrid.addEventListener('click', (e) => {
+                // Find the closest play button
+                const playButton = e.target.closest('.play-button');
+                if (playButton) {
+                    const songId = playButton.dataset.songId;
+                    playSong(songId);
+                }
+                
+                // Note: The download link works automatically due to the <a> tag.
+            });
+
+            // 3. Modal Controls
+            
+            // Show Sign In Modal
+            showSignInButton.addEventListener('click', () => {
+                signInModal.classList.remove('hidden');
+            });
+            
+            // Show Upload Modal (from desktop or mobile)
+            showUploadButtonDesktop.addEventListener('click', () => {
+                uploadModal.classList.remove('hidden');
+            });
+            showUploadButtonMobile.addEventListener('click', () => {
+                uploadModal.classList.remove('hidden');
+            });
+
+            // Close Modals
+            closeSignInButton.addEventListener('click', () => {
+                signInModal.classList.add('hidden');
+            });
+            closeUploadButton.addEventListener('click', () => {
+                uploadModal.classList.add('hidden');
+            });
+
+            // Close modals if background is clicked
+            signInModal.addEventListener('click', (e) => {
+                if (e.target === signInModal) signInModal.classList.add('hidden');
+            });
+            uploadModal.addEventListener('click', (e) => {
+                if (e.target === uploadModal) uploadModal.classList.add('hidden');
+            });
+
+            // Handle fake upload form submission
+            uploadModal.querySelector('form').addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevent actual form submission
+                alert('This is a demo. Uploading is not implemented in this prototype.');
+                uploadModal.classList.add('hidden');
+            });
+
+        });
+    </script>
+</body>
+</html>
