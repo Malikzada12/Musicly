@@ -92,7 +92,7 @@
             animation: glow 3s ease-in-out infinite;
         }
         
-        /* NEW: Recently Played Card Animation */
+        /* Recently Played Card Animation */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -102,26 +102,18 @@
             animation: fadeIn 0.5s ease-out forwards;
         }
         
-        /* NEW: Mobile Nav/Player Animations */
-        #mobileNav {
-            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
-            transform: translateY(0);
+        /* Mobile Nav/Player Animations */
+        /* DEPRECATED: #mobileNav, #mobilePlayerInfo - Replaced with new system */
+
+        /* NEW: Mobile Menu Slide-in Animation */
+        #mobileMenu.modal-visible #mobileMenuContent {
+            transform: translateX(0);
         }
-        #mobileNav.hidden {
-            opacity: 0;
-            transform: translateY(10px);
-            pointer-events: none;
+        #mobileMenu.modal-hidden #mobileMenuContent {
+            transform: translateX(-100%);
         }
-        #mobilePlayerInfo {
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
-            pointer-events: none;
-        }
-        #mobilePlayerInfo.visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
+        #mobileMenuContent {
+             transition: transform 0.3s ease-out; /* Add transition */
         }
     </style>
 </head>
@@ -170,6 +162,13 @@
                             <span>Randomly</span>
                         </a>
                     </li>
+                    <!-- Profile link for consistency, though it does nothing yet -->
+                    <li class="hidden">
+                         <a href="#" id="navProfile" class="nav-link flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
+                            <span>Profile</span>
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Library / Upload -->
@@ -189,10 +188,17 @@
             </nav>
 
             <!-- 2. Main Content -->
-            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-32 md:pb-24 relative">
+            <!-- NEW: Adjusted padding-bottom: pb-28 md:pb-24 -->
+            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-28 md:pb-24 relative">
                 
                 <!-- Top Bar (Sign In / Profile) -->
-                <header class="p-4 flex justify-end space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
+                <!-- NEW: Added justify-between md:justify-end and Hamburger Button -->
+                <header class="p-4 flex justify-between md:justify-end items-center space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
+                    <!-- NEW: Hamburger Menu Button (Mobile) -->
+                    <button id="showMobileMenu" class="md:hidden text-white p-2 rounded-full hover:bg-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    
                     <button id="showSignInModal" class="bg-white text-black font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform">
                         Sign In
                     </button>
@@ -264,7 +270,7 @@
                     
                     <!-- Recently Played -->
                     <section id="recentlyPlayedSection" class="p-6 md:p-8 hidden">
-                        <!-- NEW: Header with Clear Button -->
+                        <!-- Header with Clear Button -->
                         <div class="flex justify-between items-center mb-6">
                             <h3 class="text-2xl font-bold text-white">Recently Played</h3>
                             <button id="clearHistoryBtn" class="text-sm text-gray-400 hover:text-white transition-colors hidden">Clear</button>
@@ -289,34 +295,17 @@
         </div>
 
         <!-- 3. Bottom Player Bar -->
-        <footer class="fixed bottom-0 left-0 right-0 h-24 bg-black border-t border-gray-800 p-4 flex items-center justify-between z-50 md:bottom-auto md:h-auto md:relative md:bg-transparent md:border-t-0 md:p-0">
+        <!-- NEW: Reworked footer to be a persistent player bar on all screen sizes -->
+        <footer id="playerFooter" class="fixed bottom-0 left-0 right-0 bg-[#181818] border-t border-gray-800 z-50 h-20 p-4 md:h-24 md:p-0">
+            <!-- Audio Element (The Brain) - Moved here and hidden -->
+            <audio id="audio-player"></audio>
             
-            <!-- Mobile Navigation (hidden on desktop, shown by default on mobile) -->
-            <nav id="mobileNav" class="flex md:hidden justify-around w-full">
-                <a href="#" id="navHomeMobile" class="nav-link-mobile flex flex-col items-center p-2 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                    <span class="text-xs">Home</span>
-                </a>
-                <a href="#" id="navArtistsMobile" class="nav-link-mobile flex flex-col items-center p-2 text-gray-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-                    <span class="text-xs">Artists</span>
-                </a>
-                <button id="showUploadModalMobile" class="flex flex-col items-center p-2 text-gray-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    <span class="text-xs">Upload</span>
-                </button>
-                <a href="#" class="flex flex-col items-center p-2 text-gray-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
-                    <span class="text-xs">Profile</span>
-                </a>
-            </nav>
-
-            <!-- Mobile Player (hidden by default, hidden on desktop) -->
-            <div id="mobilePlayerInfo" class="md:hidden w-full flex items-center justify-between">
+            <!-- NEW: Mobile Player (Visible on mobile) -->
+            <div id="mobilePlayer" class="flex md:hidden w-full h-full items-center justify-between">
                 <img id="mobilePlayerArt" src="https://placehold.co/64x64/000/111?text=..." class="w-14 h-14 rounded">
                 <div class="flex-1 mx-3 truncate">
-                    <h4 id="mobilePlayerTitle" class="text-white font-semibold truncate">...</h4>
-                    <p id="mobilePlayerArtist" class="text-sm text-gray-400 truncate">...</p>
+                    <h4 id="mobilePlayerTitle" class="text-white font-semibold truncate">Select a song</h4>
+                    <p id="mobilePlayerArtist" class="text-sm text-gray-400 truncate">to begin</p>
                 </div>
                 <button id="mobilePlayPauseBtn" class="text-white">
                     <!-- Mobile Play Icon -->
@@ -330,10 +319,7 @@
             </div>
 
             <!-- Desktop Player (hidden on mobile) -->
-            <div class="hidden md:flex items-center w-full h-24 bg-[#181818] border-t border-gray-800 px-6">
-                <!-- Audio Element (The Brain) -->
-                <audio id="audio-player"></audio>
-                
+            <div class="hidden md:flex items-center w-full h-full px-6">
                 <!-- Song Info -->
                 <div class="w-1/4 flex items-center space-x-3">
                     <img id="bottomPlayerArt" src="https://placehold.co/64x64/000/111?text=..." class="w-14 h-14 rounded">
@@ -385,6 +371,66 @@
     <!-- =========== -->
     <!-- MODALS      -->
     <!-- =========== -->
+
+    <!-- NEW: Mobile Menu Modal -->
+    <div id="mobileMenu" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-70 z-50">
+        <!-- Menu Content -->
+        <div id="mobileMenuContent" class="bg-black w-64 h-full p-5 flex flex-col -translate-x-full">
+            <!-- Logo -->
+            <h1 class="text-3xl font-bold text-white mb-8 flex items-center gap-2">
+                <svg id="logoIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-glow">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <span class="text-green-500">M</span>usicly
+            </h1>
+            
+            <!-- Navigation -->
+            <ul class="flex flex-col space-y-4">
+                <li>
+                    <a href="#" id="navHomeMobile" class="nav-link-mobile flex items-center space-x-3 text-white font-bold p-2 rounded-lg bg-[#181818]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="navArtistsMobile" class="nav-link-mobile flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        <span>Artists</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="navRandomMobile" class="nav-link-mobile flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                        <span>Randomly</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="navProfileMobile" class="nav-link-mobile flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Library / Upload -->
+            <div class="mt-8 pt-4 border-t border-gray-800">
+                <button id="showUploadModalMobile" class="flex items-center justify-center w-full space-x-3 p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Upload Music</span>
+                </button>
+            </div>
+            
+            <!-- Developer Credit -->
+            <div class="mt-auto text-center text-xs text-gray-500">
+                <p>&copy; 2025 Musicly</p>
+                <p>Dev: MR Muhammad Ali Asghar</p>
+            </div>
+        </div>
+        <!-- Clickable overlay to close -->
+        <div id="mobileMenuOverlay" class="flex-1 h-full"></div>
+    </div>
 
     <!-- Sign In Modal -->
     <div id="signInModal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
@@ -481,11 +527,23 @@
             const heroSection = document.getElementById('heroSection');
             const recentlyPlayedSection = document.getElementById('recentlyPlayedSection');
             const recentlyPlayedGrid = document.getElementById('recently-played-grid');
-            const clearHistoryBtn = document.getElementById('clearHistoryBtn'); // NEW
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const playerFooter = document.getElementById('playerFooter'); // NEW
 
             // --- MODAL REFERENCES ---
             const signInModal = document.getElementById('signInModal');
             const uploadModal = document.getElementById('uploadModal');
+            
+            // --- NEW: MOBILE MENU REFERENCES ---
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuContent = document.getElementById('mobileMenuContent');
+            const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+            const showMobileMenu = document.getElementById('showMobileMenu');
+            const navHomeMobile = document.getElementById('navHomeMobile');
+            const navArtistsMobile = document.getElementById('navArtistsMobile');
+            const navRandomMobile = document.getElementById('navRandomMobile');
+            const navProfileMobile = document.getElementById('navProfileMobile');
+            const showUploadModalMobile = document.getElementById('showUploadModalMobile');
 
             // --- HOME PLAYER REFERENCES ---
             const homePlayerSection = document.getElementById('homePlayerSection');
@@ -516,9 +574,7 @@
             const bottomCurrentTime = document.getElementById('bottomCurrentTime');
             const bottomDuration = document.getElementById('bottomDuration');
             
-            // --- MOBILE PLAYER REFERENCES ---
-            const mobileNav = document.getElementById('mobileNav');
-            const mobilePlayerInfo = document.getElementById('mobilePlayerInfo');
+            // --- MOBILE PLAYER REFERENCES (Now persistent) ---
             const mobilePlayerArt = document.getElementById('mobilePlayerArt');
             const mobilePlayerTitle = document.getElementById('mobilePlayerTitle');
             const mobilePlayerArtist = document.getElementById('mobilePlayerArtist');
@@ -622,9 +678,8 @@
                     homePlayerArt.classList.add('spinning');
                 }
                 
-                // Show Mobile Player (with animation)
-                mobileNav.classList.add('hidden');
-                mobilePlayerInfo.classList.add('visible');
+                // NEW: Show Mobile Player (by updating content, it's always visible)
+                // (No JS needed to show/hide, it's persistent now)
                 
                 // Update Recently Played
                 const existingIndex = recentlyPlayed.findIndex(s => s.id === song.id);
@@ -701,9 +756,10 @@
                 bottomCurrentTime.textContent = "0:00";
                 bottomDuration.textContent = "0:00";
 
-                // Reset Mobile Player (with animation)
-                mobilePlayerInfo.classList.remove('visible');
-                mobileNav.classList.remove('hidden');
+                // NEW: Reset Mobile Player (it's persistent, so just reset text/art)
+                mobilePlayerArt.src = "https://placehold.co/64x64/000/111?text=...";
+                mobilePlayerTitle.textContent = "Select a song";
+                mobilePlayerArtist.textContent = "to begin";
             }
             
             // --- PLAYER: UPDATE UI ---
@@ -783,13 +839,11 @@
                     }
                 });
 
-                // Update mobile nav link styles
+                // NEW: Update mobile nav link styles
                 document.querySelectorAll('.nav-link-mobile').forEach(link => {
-                    link.classList.add('text-gray-400');
-                    link.classList.remove('text-white');
+                    link.classList.remove('text-white', 'font-bold', 'bg-[#181818]');
                     if (link.id.toLowerCase().includes(pageToShow.replace('Page', ''))) {
-                        link.classList.add('text-white');
-                        link.classList.remove('text-gray-400');
+                        link.classList.add('text-white', 'font-bold', 'bg-[#181818]');
                     }
                 });
             }
@@ -825,7 +879,7 @@
                 }
             });
 
-            // 4. Navigation Clicks
+            // 4. Navigation Clicks (Desktop)
             document.getElementById('navHome').addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); });
             document.getElementById('navArtists').addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); });
             document.getElementById('navRandom').addEventListener('click', (e) => {
@@ -834,13 +888,11 @@
                 playSong(randomSong.id);
                 showPage('homePage');
             });
-            document.getElementById('navHomeMobile').addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); });
-            document.getElementById('navArtistsMobile').addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); });
 
             // 5. Modal Triggers
             document.getElementById('showSignInModal').addEventListener('click', () => showModal(signInModal));
             document.getElementById('showUploadModalDesktop').addEventListener('click', () => showModal(uploadModal));
-            document.getElementById('showUploadModalMobile').addEventListener('click', () => showModal(uploadModal));
+            // (Mobile upload trigger is now in the mobile menu listeners)
             
             // 6. Modal Close Triggers
             document.getElementById('closeSignInModal').addEventListener('click', () => hideModal(signInModal));
@@ -890,10 +942,32 @@
             desktopCloseBtn.addEventListener('click', stopPlayer);
             mobileCloseBtn.addEventListener('click', stopPlayer);
 
-            // 11. NEW: Clear History Button
+            // 11. Clear History Button
             clearHistoryBtn.addEventListener('click', () => {
                 recentlyPlayed = [];
                 loadRecentlyPlayed();
+            });
+
+            // 12. NEW: Mobile Menu Listeners
+            showMobileMenu.addEventListener('click', () => showModal(mobileMenu));
+            mobileMenuOverlay.addEventListener('click', () => hideModal(mobileMenu));
+
+            navHomeMobile.addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); hideModal(mobileMenu); });
+            navArtistsMobile.addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); hideModal(mobileMenu); });
+            navRandomMobile.addEventListener('click', (e) => {
+                e.preventDefault();
+                const randomSong = songDatabase[Math.floor(Math.random() * songDatabase.length)];
+                playSong(randomSong.id);
+                showPage('homePage');
+                hideModal(mobileMenu);
+            });
+            navProfileMobile.addEventListener('click', (e) => { e.preventDefault(); /* Add profile logic later */ hideModal(mobileMenu); });
+            showUploadModalMobile.addEventListener('click', () => {
+                hideModal(mobileMenu);
+                // Use a short timeout to prevent modal-on-modal animation jank
+                setTimeout(() => {
+                    showModal(uploadModal);
+                }, 50);
             });
 
             // Handle fake upload form submission
