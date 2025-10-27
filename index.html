@@ -162,10 +162,11 @@
                             <span>Randomly</span>
                         </a>
                     </li>
-                    <!-- Profile link for consistency, though it does nothing yet -->
-                    <li class="hidden">
+                    <!-- NEW: Profile link is now visible -->
+                    <li>
                          <a href="#" id="navProfile" class="nav-link flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
+                            <!-- Profile Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                             <span>Profile</span>
                         </a>
                     </li>
@@ -188,18 +189,32 @@
             </nav>
 
             <!-- 2. Main Content -->
-            <!-- NEW: Adjusted padding-bottom: pb-28 md:pb-24 -->
-            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-28 md:pb-24 relative">
+            <!-- FIXED: Added id="mainContent" and changed default padding to pb-4 -->
+            <main id="mainContent" class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1f1f1f] to-[#121212] pb-4 relative">
                 
                 <!-- Top Bar (Sign In / Profile) -->
-                <!-- NEW: Added justify-between md:justify-end and Hamburger Button -->
-                <header class="p-4 flex justify-between md:justify-end items-center space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
-                    <!-- NEW: Hamburger Menu Button (Mobile) -->
-                    <button id="showMobileMenu" class="md:hidden text-white p-2 rounded-full hover:bg-gray-700">
+                <!-- FIXED: Removed md:justify-end, added mobile logo & desktop spacer -->
+                <header class="p-4 flex justify-between items-center space-x-4 sticky top-0 bg-[#1f1f1f] bg-opacity-80 backdrop-blur-sm z-10">
+                    <!-- Hamburger Menu Button (Mobile) -->
+                    <button id="showMobileMenu" class="md:hidden text-white p-2 -ml-2 rounded-full hover:bg-gray-700">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                     </button>
                     
-                    <button id="showSignInModal" class="bg-white text-black font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform">
+                    <!-- NEW: Mobile Logo -->
+                    <h1 class="md:hidden text-2xl font-bold text-white flex items-center gap-1">
+                        <svg id="logoIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-glow">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        <span class="text-green-500">M</span>usicly
+                    </h1>
+
+                    <!-- NEW: Spacer for Desktop -->
+                    <div class="hidden md:block flex-1"></div>
+                    
+                    <!-- FIXED: Adjusted padding and text size for mobile -->
+                    <button id="showSignInModal" class="bg-white text-black font-bold py-2 px-4 md:px-6 rounded-full hover:scale-105 transition-transform text-sm md:text-base">
                         Sign In
                     </button>
                 </header>
@@ -290,17 +305,47 @@
                         </div>
                     </section>
                 </div>
+                
+                <!-- NEW: Page: Profile -->
+                <div id="profilePage" class="page-content page-hidden">
+                    <section class="p-6 md:p-8">
+                        <h3 class="text-3xl font-bold text-white mb-8">Your Profile</h3>
+                        <div class="p-8 bg-[#181818] rounded-xl shadow-lg flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+                            <img src="https://placehold.co/150x150/1ED760/000?text=User" alt="User Profile" class="w-32 h-32 md:w-40 md:h-40 rounded-full shadow-2xl object-cover border-4 border-green-500">
+                            <div class="text-center md:text-left">
+                                <h2 class="text-4xl font-black text-white">Welcome, Visitor!</h2>
+                                <p class="text-lg text-gray-400 mt-2">Here's a look at your activity.</p>
+                            </div>
+                        </div>
+                        
+                        <h4 class="text-2xl font-bold text-white mt-10 mb-6">Your Activity</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-[#181818] p-6 rounded-lg shadow-lg">
+                                <h5 class="text-sm font-semibold text-gray-400 uppercase">Time Listened (Demo)</h5>
+                                <p class="text-4xl font-bold text-white mt-2">1,200 <span class="text-lg font-normal">hours</span></p>
+                            </div>
+                            <div class="bg-[#181818] p-6 rounded-lg shadow-lg">
+                                <h5 class="text-sm font-semibold text-gray-400 uppercase">Favorite Artist (Demo)</h5>
+                                <p class="text-4xl font-bold text-white mt-2 truncate">Atif Aslam</p>
+                            </div>
+                            <div class="bg-[#181818] p-6 rounded-lg shadow-lg">
+                                <h5 class="text-sm font-semibold text-gray-400 uppercase">Top Genre (Demo)</h5>
+                                <p class="text-4xl font-bold text-white mt-2">Bollywood</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
 
             </main>
         </div>
 
         <!-- 3. Bottom Player Bar -->
-        <!-- NEW: Reworked footer to be a persistent player bar on all screen sizes -->
-        <footer id="playerFooter" class="fixed bottom-0 left-0 right-0 bg-[#181818] border-t border-gray-800 z-50 h-20 p-4 md:h-24 md:p-0">
+        <!-- FIXED: Added 'hidden' class by default -->
+        <footer id="playerFooter" class="fixed bottom-0 left-0 right-0 bg-[#181818] border-t border-gray-800 z-50 h-20 p-4 md:h-24 md:p-0 hidden">
             <!-- Audio Element (The Brain) - Moved here and hidden -->
             <audio id="audio-player"></audio>
             
-            <!-- NEW: Mobile Player (Visible on mobile) -->
+            <!-- Mobile Player (Visible on mobile) -->
             <div id="mobilePlayer" class="flex md:hidden w-full h-full items-center justify-between">
                 <img id="mobilePlayerArt" src="https://placehold.co/64x64/000/111?text=..." class="w-14 h-14 rounded">
                 <div class="flex-1 mx-3 truncate">
@@ -408,7 +453,8 @@
                 </li>
                 <li>
                     <a href="#" id="navProfileMobile" class="nav-link-mobile flex items-center space-x-3 p-2 rounded-lg hover:bg-[#181818]">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"></path><path d="M9 22V12h6v10"></path><path d="M12 12V3"></path><path d="m6 12 6-6 6 6"></path></svg>
+                        <!-- Profile Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         <span>Profile</span>
                     </a>
                 </li>
@@ -428,8 +474,7 @@
                 <p>Dev: MR Muhammad Ali Asghar</p>
             </div>
         </div>
-        <!-- Clickable overlay to close -->
-        <div id="mobileMenuOverlay" class="flex-1 h-full"></div>
+        <!-- Clickable overlay to close - REMOVED SIBLING DIV -->
     </div>
 
     <!-- Sign In Modal -->
@@ -506,7 +551,12 @@
                 { id: 3, title: "A New Beginning", artist: "Atif Aslam (Demo)", file: "https://www.bensound.com/bensound-music/bensound-anewbeginning.mp3", cover: "https://placehold.co/200x200/32CD32/000?text=Bollywood+Hits" },
                 { id: 4, title: "Happy Rock", artist: "Arijit Singh (Demo)", file: "https://www.bensound.com/bensound-music/bensound-happyrock.mp3", cover: "https://placehold.co/200x200/FFD700/000?text=Sad+Songs" },
                 { id: 5, title: "Jazzy Frenchy", artist: "Neha Kakkar (Demo)", file: "https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3", cover: "https://placehold.co/200x200/FF69B4/FFF?text=Neha+Kakkar" },
-                { id: 6, title: "Energy", artist: "Badshah (Demo)", file: "https://www.bensound.com/bensound-music/bensound-energy.mp3", cover: "https://placehold.co/200x200/8A2BE2/000?text=Badshah" }
+                { id: 6, title: "Energy", artist: "Badshah (Demo)", file: "https://www.bensound.com/bensound-music/bensound-energy.mp3", cover: "https://placehold.co/200x200/8A2BE2/000?text=Badshah" },
+                // NEW: Motivational Songs
+                { id: 7, title: "Elevate", artist: "Motivational Mix", file: "https://www.bensound.com/bensound-music/bensound-elevate.mp3", cover: "https://placehold.co/200x200/FF8C00/FFF?text=Elevate" },
+                { id: 8, title: "Inspire", artist: "Study Beats", file: "https://www.bensound.com/bensound-music/bensound-inspire.mp3", cover: "https://placehold.co/200x200/4682B4/FFF?text=Inspire" },
+                { id: 9, title: "Dreams", artist: "Chillhop", file: "https://www.bensound.com/bensound-music/bensound-dreams.mp3", cover: "https://placehold.co/200x200/DA70D6/000?text=Dreams" },
+                { id: 10, title: "Tomorrow", artist: "Hopeful Pop", file: "https://www.bensound.com/bensound-music/bensound-tomorrow.mp3", cover: "https://placehold.co/200x200/20B2AA/FFF?text=Tomorrow" }
             ];
 
             const artistDatabase = [
@@ -523,21 +573,22 @@
             const songGrid = document.getElementById('song-grid');
             const homePage = document.getElementById('homePage');
             const artistPage = document.getElementById('artistPage');
+            const profilePage = document.getElementById('profilePage'); 
             const artistGrid = document.getElementById('artist-grid');
             const heroSection = document.getElementById('heroSection');
             const recentlyPlayedSection = document.getElementById('recentlyPlayedSection');
             const recentlyPlayedGrid = document.getElementById('recently-played-grid');
             const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-            const playerFooter = document.getElementById('playerFooter'); // NEW
+            const playerFooter = document.getElementById('playerFooter'); 
+            const mainContent = document.getElementById('mainContent'); // NEW
 
             // --- MODAL REFERENCES ---
             const signInModal = document.getElementById('signInModal');
             const uploadModal = document.getElementById('uploadModal');
             
-            // --- NEW: MOBILE MENU REFERENCES ---
+            // --- MOBILE MENU REFERENCES ---
             const mobileMenu = document.getElementById('mobileMenu');
             const mobileMenuContent = document.getElementById('mobileMenuContent');
-            const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
             const showMobileMenu = document.getElementById('showMobileMenu');
             const navHomeMobile = document.getElementById('navHomeMobile');
             const navArtistsMobile = document.getElementById('navArtistsMobile');
@@ -663,6 +714,11 @@
             function playSong(songId) {
                 const song = songDatabase.find(s => s.id === parseInt(songId));
                 if (!song) return;
+                
+                // FIXED: Show player and add padding to main content
+                playerFooter.classList.remove('hidden');
+                mainContent.classList.remove('pb-4');
+                mainContent.classList.add('pb-28', 'md:pb-24');
 
                 currentSongId = song.id;
                 audioPlayer.src = song.file;
@@ -677,9 +733,6 @@
                     homePlayerSection.classList.remove('page-hidden');
                     homePlayerArt.classList.add('spinning');
                 }
-                
-                // NEW: Show Mobile Player (by updating content, it's always visible)
-                // (No JS needed to show/hide, it's persistent now)
                 
                 // Update Recently Played
                 const existingIndex = recentlyPlayed.findIndex(s => s.id === song.id);
@@ -736,6 +789,12 @@
                 audioPlayer.src = ""; // Clear the source
                 currentSongId = null;
                 isPlaying = false;
+                
+                // FIXED: Hide player and remove padding from main content
+                playerFooter.classList.add('hidden');
+                mainContent.classList.remove('pb-28', 'md:pb-24');
+                mainContent.classList.add('pb-4');
+                
                 updatePlayPauseIcons();
 
                 // Reset Home Player
@@ -756,7 +815,7 @@
                 bottomCurrentTime.textContent = "0:00";
                 bottomDuration.textContent = "0:00";
 
-                // NEW: Reset Mobile Player (it's persistent, so just reset text/art)
+                // Reset Mobile Player (it's persistent, so just reset text/art)
                 mobilePlayerArt.src = "https://placehold.co/64x64/000/111?text=...";
                 mobilePlayerTitle.textContent = "Select a song";
                 mobilePlayerArtist.textContent = "to begin";
@@ -811,7 +870,8 @@
             // --- FUNCTION: SHOW PAGE ---
             function showPage(pageToShow) {
                 currentPage = pageToShow;
-                [homePage, artistPage].forEach(page => {
+                // NEW: Added profilePage
+                [homePage, artistPage, profilePage].forEach(page => {
                     if (page.id === pageToShow) {
                         page.classList.remove('page-hidden');
                     } else {
@@ -882,6 +942,7 @@
             // 4. Navigation Clicks (Desktop)
             document.getElementById('navHome').addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); });
             document.getElementById('navArtists').addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); });
+            document.getElementById('navProfile').addEventListener('click', (e) => { e.preventDefault(); showPage('profilePage'); }); // NEW
             document.getElementById('navRandom').addEventListener('click', (e) => {
                 e.preventDefault();
                 const randomSong = songDatabase[Math.floor(Math.random() * songDatabase.length)];
@@ -950,7 +1011,12 @@
 
             // 12. NEW: Mobile Menu Listeners
             showMobileMenu.addEventListener('click', () => showModal(mobileMenu));
-            mobileMenuOverlay.addEventListener('click', () => hideModal(mobileMenu));
+            // FIXED BUG: Added listener to parent modal for closing
+            mobileMenu.addEventListener('click', (e) => {
+                if (e.target === mobileMenu) { // Only close if clicking the background, not the content
+                    hideModal(mobileMenu);
+                }
+            });
 
             navHomeMobile.addEventListener('click', (e) => { e.preventDefault(); showPage('homePage'); hideModal(mobileMenu); });
             navArtistsMobile.addEventListener('click', (e) => { e.preventDefault(); showPage('artistPage'); hideModal(mobileMenu); });
@@ -961,7 +1027,7 @@
                 showPage('homePage');
                 hideModal(mobileMenu);
             });
-            navProfileMobile.addEventListener('click', (e) => { e.preventDefault(); /* Add profile logic later */ hideModal(mobileMenu); });
+            navProfileMobile.addEventListener('click', (e) => { e.preventDefault(); showPage('profilePage'); hideModal(mobileMenu); }); // UPDATED
             showUploadModalMobile.addEventListener('click', () => {
                 hideModal(mobileMenu);
                 // Use a short timeout to prevent modal-on-modal animation jank
